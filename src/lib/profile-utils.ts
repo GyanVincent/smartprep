@@ -1,6 +1,6 @@
 /**
  * Returns the best display name for a user, falling back to the
- * email prefix (e.g. `johndoe@gmail.com` → `JohnDoe`) and finally `Member`.
+ * email prefix (e.g. `johndoe@gmail.com` → `Johndoe`).
  */
 export function displayName(
   fullName?: string | null,
@@ -9,7 +9,7 @@ export function displayName(
   const name = (fullName || "").trim();
   if (name && name.toLowerCase() !== "member") return name;
   const prefix = (email || "").split("@")[0] || "";
-  if (!prefix) return "Member";
+  if (!prefix) return "User";
   // Capitalize first letter, keep the rest as-is.
   return prefix.charAt(0).toUpperCase() + prefix.slice(1);
 }
