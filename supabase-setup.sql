@@ -329,6 +329,25 @@ CREATE TRIGGER handle_new_study_group_trigger
 BEFORE INSERT ON public.study_groups
 FOR EACH ROW EXECUTE FUNCTION public.handle_new_study_group();
 
+-- Function to automatically add owner as member when group is created
+CREATE OR REPLACE FUNCTION public.add_owner_as_member()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.study_group_members (group_id, user_id, role)
+  VALUES (NEW.id, NEW.owner_id, 'owner')
+  ON CONFLICT (group_id, user_id) DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER add_study_group_owner
+AFTER INSERT ON public.study_groups
+FOR EACH ROW EXECUTE FUNCTION public.add_owner_as_member();
+
 CREATE TRIGGER study_groups_updated_at
 BEFORE UPDATE ON public.study_groups
 FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
