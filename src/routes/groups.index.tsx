@@ -83,10 +83,21 @@ function GroupsPage() {
     if (!user || !name.trim()) return;
     setSubmitting(true);
     setError("");
+
+    // Get user's full name to append to group name
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("user_id", user.id)
+      .single();
+
+    const ownerName = profile?.full_name?.trim() || "User";
+    const groupName = `${name.trim()} (${ownerName})`;
+
     const { data, error: err } = await supabase
       .from("study_groups")
       .insert({
-        name: name.trim(),
+        name: groupName,
         description: description.trim() || null,
         owner_id: user.id,
         invite_code: "", // trigger replaces this
