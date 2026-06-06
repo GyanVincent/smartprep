@@ -52,7 +52,7 @@ git push -u origin main
    - `VITE_SUPABASE_URL`: `https://sjcrxrpfwrhpopmsiqwo.supabase.co`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`: Your anon key from .env
    - `VITE_SUPABASE_PROJECT_ID`: `sjcrxrpfwrhpopmsiqwo`
-   - `GROQ_API_KEY`: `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`
+   - `GROQ_API_KEY`: Your Groq API key from .env
 
 5. Click "Deploy"
 
