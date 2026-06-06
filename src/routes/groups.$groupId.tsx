@@ -18,6 +18,7 @@ interface GroupInfo {
   description: string | null;
   invite_code: string;
   owner_id: string;
+  owner_name?: string;
   subject_id: string | null;
   subjects: { id: string; name: string; code: string } | null;
 }
@@ -118,7 +119,16 @@ function GroupDetailPage() {
           setLoading(false);
           return;
         }
-        setGroup(g as GroupInfo);
+
+        // Fetch owner's name
+        const { data: ownerProfile } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("user_id", g.owner_id)
+          .maybeSingle();
+
+        const groupWithOwner = { ...g, owner_name: ownerProfile?.full_name || "Unknown" } as GroupInfo;
+        setGroup(groupWithOwner);
 
         const [mems, msgs, res] = await Promise.all([
           supabase.from("study_group_members").select("user_id, role, joined_at").eq("group_id", groupId),
@@ -482,9 +492,10 @@ function GroupDetailPage() {
                 <h1 className="font-display text-2xl font-bold">{group.name}</h1>
                 {isOwner && <span className="text-xs bg-accent/10 text-accent px-2 py-0.5 rounded-full">Owner</span>}
               </div>
-              {group.subjects && (
-                <p className="text-sm text-muted-foreground">{group.subjects.code} · {group.subjects.name}</p>
-              )}
+              <p className="text-sm text-muted-foreground">
+                Created by <span className="font-medium">{group.owner_name || "Unknown"}</span>
+                {group.subjects && ` · ${group.subjects.code} · ${group.subjects.name}`}
+              </p>
               {group.description && <p className="text-sm text-muted-foreground mt-2">{group.description}</p>}
             </div>
             <div className="flex flex-col items-end gap-2">
