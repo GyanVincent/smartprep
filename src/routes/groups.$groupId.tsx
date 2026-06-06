@@ -26,6 +26,7 @@ interface GroupInfo {
 interface Profile {
   name: string;
   avatar: string | null;
+  email: string | null;
 }
 
 interface Message {
@@ -151,16 +152,17 @@ function GroupDetailPage() {
         if (userIds.length > 0) {
           const { data: profs } = await supabase
             .from("profiles")
-            .select("user_id, full_name, avatar_url")
+            .select("user_id, full_name, avatar_url, email")
             .in("user_id", userIds);
           (profs || []).forEach((p) =>
             profileMap.set(p.user_id, {
-              name: (p.full_name && p.full_name.trim()) || "Member",
+              name: displayName(p.full_name, p.email),
               avatar: p.avatar_url || null,
+              email: p.email || null,
             })
           );
         }
-        const nameOf = (uid: string) => profileMap.get(uid)?.name || "Member";
+        const nameOf = (uid: string) => profileMap.get(uid)?.name || "User";
         const avatarOf = (uid: string) => profileMap.get(uid)?.avatar || null;
 
         if (cancelled) return;
@@ -186,24 +188,24 @@ function GroupDetailPage() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "study_group_messages", filter: `group_id=eq.${groupId}` },
         async (payload) => {
           const m = payload.new as Message;
-          const { data: prof } = await supabase.from("profiles").select("full_name, avatar_url").eq("user_id", m.user_id).maybeSingle();
-          setMessages((prev) => prev.some((x) => x.id === m.id) ? prev : [...prev, { ...m, author_name: prof?.full_name || "Member", author_avatar: prof?.avatar_url || null }]);
+          const { data: prof } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("user_id", m.user_id).maybeSingle();
+          setMessages((prev) => prev.some((x) => x.id === m.id) ? prev : [...prev, { ...m, author_name: displayName(prof?.full_name, prof?.email), author_avatar: prof?.avatar_url || null }]);
         })
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "study_group_messages", filter: `group_id=eq.${groupId}` },
         (payload) => setMessages((prev) => prev.filter((m) => m.id !== (payload.old as { id: string }).id)))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "study_group_resources", filter: `group_id=eq.${groupId}` },
         async (payload) => {
           const r = payload.new as Resource;
-          const { data: prof } = await supabase.from("profiles").select("full_name").eq("user_id", r.user_id).maybeSingle();
-          setResources((prev) => prev.some((x) => x.id === r.id) ? prev : [{ ...r, author_name: prof?.full_name || "Member" }, ...prev]);
+          const { data: prof } = await supabase.from("profiles").select("full_name, email").eq("user_id", r.user_id).maybeSingle();
+          setResources((prev) => prev.some((x) => x.id === r.id) ? prev : [{ ...r, author_name: displayName(prof?.full_name, prof?.email) }, ...prev]);
         })
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "study_group_resources", filter: `group_id=eq.${groupId}` },
         (payload) => setResources((prev) => prev.filter((r) => r.id !== (payload.old as { id: string }).id)))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "study_group_members", filter: `group_id=eq.${groupId}` },
         async (payload) => {
           const m = payload.new as Member;
-          const { data: prof } = await supabase.from("profiles").select("full_name, avatar_url").eq("user_id", m.user_id).maybeSingle();
-          setMembers((prev) => prev.some((x) => x.user_id === m.user_id) ? prev : [...prev, { ...m, full_name: prof?.full_name || "Member", avatar_url: prof?.avatar_url || null }]);
+          const { data: prof } = await supabase.from("profiles").select("full_name, avatar_url, email").eq("user_id", m.user_id).maybeSingle();
+          setMembers((prev) => prev.some((x) => x.user_id === m.user_id) ? prev : [...prev, { ...m, full_name: displayName(prof?.full_name, prof?.email), avatar_url: prof?.avatar_url || null }]);
         })
       .subscribe();
 
