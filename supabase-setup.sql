@@ -22,6 +22,7 @@ CREATE TABLE public.profiles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   full_name TEXT NOT NULL DEFAULT '',
+  email TEXT,
   avatar_url TEXT,
   university TEXT,
   department TEXT,
@@ -53,8 +54,8 @@ BEGIN
   fallback_name := split_part(COALESCE(NEW.email, ''), '@', 1);
   -- Capitalize first letter of email prefix
   fallback_name := UPPER(LEFT(fallback_name, 1)) || RIGHT(fallback_name, LENGTH(fallback_name) - 1);
-  INSERT INTO public.profiles (user_id, full_name)
-  VALUES (NEW.id, COALESCE(meta_name, fallback_name));
+  INSERT INTO public.profiles (user_id, full_name, email)
+  VALUES (NEW.id, COALESCE(meta_name, fallback_name), NEW.email);
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
