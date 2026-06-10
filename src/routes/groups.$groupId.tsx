@@ -124,11 +124,11 @@ function GroupDetailPage() {
         // Fetch owner's name
         const { data: ownerProfile } = await supabase
           .from("profiles")
-          .select("full_name")
+          .select("full_name, email")
           .eq("user_id", g.owner_id)
           .maybeSingle();
 
-        const groupWithOwner = { ...g, owner_name: ownerProfile?.full_name || "Unknown" } as GroupInfo;
+        const groupWithOwner = { ...g, owner_name: displayName(ownerProfile?.full_name, ownerProfile?.email) } as GroupInfo;
         setGroup(groupWithOwner);
 
         const [mems, msgs, res] = await Promise.all([
@@ -231,11 +231,20 @@ function GroupDetailPage() {
         stats.set(s.user_id, cur);
       });
 
+      // Fetch emails for proper name display
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, email")
+        .in("user_id", userIds);
+      
+      const emailMap = new Map((profiles || []).map((p) => [p.user_id, { name: p.full_name, email: p.email }]));
+
       const rows: LeaderRow[] = members.map((m) => {
         const s = stats.get(m.user_id) || { total: 0, correct: 0 };
+        const profile = emailMap.get(m.user_id);
         return {
           user_id: m.user_id,
-          full_name: m.full_name || "Member",
+          full_name: displayName(profile?.name, profile?.email),
           avatar_url: m.avatar_url || null,
           total_questions: s.total,
           correct: s.correct,
