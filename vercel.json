@@ -15,12 +15,12 @@
     }
   ],
   "env": {
-    "SUPABASE_URL": "@supabase-url",
-    "SUPABASE_PUBLISHABLE_KEY": "@supabase-publishable-key",
-    "SUPABASE_SERVICE_ROLE_KEY": "@supabase-service-role-key",
-    "VITE_SUPABASE_URL": "@supabase-url",
-    "VITE_SUPABASE_PUBLISHABLE_KEY": "@supabase-publishable-key",
-    "VITE_SUPABASE_PROJECT_ID": "@supabase-project-id",
-    "GROQ_API_KEY": "@groq-api-key"
+    "SUPABASE_URL": "https://sjcrxrpfwrhpopmsiqwo.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqY3J4cnBmd3JocG9wbXNpcXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2OTgyNjYsImV4cCI6MjA5NjI3NDI2Nn0.ifO8KQQp2-oVe_p2j-HmteXe058YZwTKsK7Zc4af4Uc",
+    "SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqY3J4cnBmd3JocG9wbXNpcXdvIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDY5ODI2NiwiZXhwIjoyMDk2Mjc0MjY2fQ.8HP9x4AruRFf_LaAjJazJIOj8ezCukJclKQKx5VOR7A",
+    "VITE_SUPABASE_URL": "https://sjcrxrpfwrhpopmsiqwo.supabase.co",
+    "VITE_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqY3J4cnBmd3JocG9wbXNpcXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2OTgyNjYsImV4cCI6MjA5NjI3NDI2Nn0.ifO8KQQp2-oVe_p2j-HmteXe058YZwTKsK7Zc4af4Uc",
+    "VITE_SUPABASE_PROJECT_ID": "sjcrxrpfwrhpopmsiqwo",
+    "GROQ_API_KEY": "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"
   }
 }
